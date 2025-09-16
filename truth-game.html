@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมตารางความจริงโดยลภน พิมพา และอนุรักษ์ แก้วคำ</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #99ff33;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .question {
+      font-size: 1.5em;
+      margin: 20px 0;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .option {
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      padding: 10px;
+      background: #99ff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .option:hover {
+      background: #f1f5f9;
+    }
+    .result {
+      font-size: 1.2em;
+      margin-top: 20px;
+    }
+    .score {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #444;
+    }
+    table {
+      margin: auto;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+    td, th {
+      border: 1px solid #555;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>เกมตารางความจริง</h1>
+  <div class="question">กำลังโหลด...</div>
+  <div class="options"></div>
+  <div class="result"></div>
+  <div class="score">คะแนน: 0</div>
+
+  <script>
+    const problems = [
+      {
+        expr: "A ∧ B",
+        table: [
+          [0,0,0],[0,1,0],[1,0,0],[1,1,1]
+        ]
+      },
+      {
+        expr: "A ∨ B",
+        table: [
+          [0,0,0],[0,1,1],[1,0,1],[1,1,1]
+        ]
+      },
+      {
+        expr: "¬A",
+        table: [
+          [0,1],[1,0]
+        ]
+      },
+      {
+        expr: "A ⊕ B",
+        table: [
+          [0,0,0],[0,1,1],[1,0,1],[1,1,0]
+        ]
+      }
+    ];
+
+    let score = 0;
+
+    function renderTable(table) {
+      let cols = table[0].length;
+      let headers = cols === 3 ? ["A","B","ผลลัพธ์"] : ["A","ผลลัพธ์"];
+      let html = "<table><tr>" + headers.map(h=>"<th>"+h+"</th>").join("") + "</tr>";
+      table.forEach(row=>{
+        html += "<tr>" + row.map(c=>"<td>"+c+"</td>").join("") + "</tr>";
+      });
+      html += "</table>";
+      return html;
+    }
+
+    function newQuestion() {
+      const q = problems[Math.floor(Math.random()*problems.length)];
+      document.querySelector(".question").textContent = "สมการ: " + q.expr;
+
+      let correct = renderTable(q.table);
+      let wrong1 = renderTable(shuffle(q.table.slice())); 
+      let wrong2 = renderTable(q.table.map(r=>r.slice().reverse()));
+
+      let options = shuffle([correct, wrong1, wrong2]);
+
+      const optDiv = document.querySelector(".options");
+      optDiv.innerHTML = "";
+      options.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = opt;
+        div.onclick = () => {
+          if (opt === correct) {
+            document.querySelector(".result").textContent = "✅ ถูกต้อง!";
+            score++;
+          } else {
+            document.querySelector(".result").textContent = "❌ ผิด ลองใหม่!";
+            if(score>0) score--;
+          }
+          document.querySelector(".score").textContent = "คะแนน: " + score;
+          setTimeout(newQuestion, 1000);
+        };
+        optDiv.appendChild(div);
+      });
+    }
+
+    function shuffle(arr) {
+      return arr.sort(()=>Math.random()-0.5);
+    }
+
+    newQuestion();
+  </script>
+</body>
+</html>
